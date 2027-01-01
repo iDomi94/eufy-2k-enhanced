@@ -56,6 +56,15 @@ static int headers(struct recording_capture *c,const unsigned char *p,size_t n){
  }
  return vcl;
 }
+/* Some cameras stamp two frames microseconds apart. Those do not fill one 90 kHz
+ * tick, so give the second the smallest step that does, also when it is stamped up
+ * to one frame early. A larger step back is still a clock failure. */
+#define RC_MIN_STEP_US 12
+#define RC_JITTER_US 50000
+static uint64_t step(const struct recording_capture *c,uint64_t us){
+ uint64_t next=c->timestamp+RC_MIN_STEP_US;
+ return c->bytes&&us<next&&us+RC_JITTER_US>c->timestamp?next:us;
+}
 static int flush(struct recording_capture *c,uint64_t end){
  if(!c->bytes)return FQ_EMPTY;
  /* Preserve forward capture gaps without stretching the pending frame. The
@@ -96,6 +105,7 @@ int rc_video(struct recording_capture *c,const void *data,size_t size,uint64_t u
   struct mp4_config config;if(ri_config(c->view,&config))return failure(c,RC_FAILURE_CONFIG,us);
   if(mp4_annexb_convert(&config,data,size,c->scratch,c->capacity,&bytes,&key))return failure(c,RC_FAILURE_CONVERT,us);
  }
+ us=step(c,us);
  int result=flush(c,us);if(result<0)return failure(c,RC_FAILURE_QUEUE,us);
  unsigned char *swap=c->pending;c->pending=c->scratch;c->scratch=swap;
  c->bytes=bytes;c->timestamp=us;c->key=key;
@@ -103,5 +113,5 @@ int rc_video(struct recording_capture *c,const void *data,size_t size,uint64_t u
 }
 int rc_finish(struct recording_capture *c,uint64_t end){
  if(!c||c->failed)return -1;
- return flush(c,end);
+ return flush(c,step(c,end));
 }
