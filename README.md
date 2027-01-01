@@ -15,6 +15,8 @@
 >   This also hides a real slowdown of up to 14 %.
 > - **More time for the firmware download** during installation: 120 s instead of 8 s,
 >   for slow Wi-Fi.
+> - **MP4 recording that keeps running** when the camera stamps two frames microseconds
+>   apart. Before, that stopped SD recording until the next restart.
 >
 > Tested on one T8410P with firmware 2.3.2.6. Flashing can make a camera unusable; use it
 > at your own risk. For everything else, and for the fixed camera, prefer the original
