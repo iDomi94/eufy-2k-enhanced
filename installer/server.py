@@ -105,6 +105,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(status);self.send_header('Content-Length',str(len(body)))
             self.send_header('Content-Type','application/octet-stream' if kind=='payload' else 'application/json')
             self.send_header('Connection','close');self.send_header('Cache-Control','no-store');self.end_headers()
+            # sendall's timeout covers the whole body, so 8 s is too short for the image on slow Wi-Fi.
+            if sending:self.connection.settimeout(120)
             if self.command!='HEAD':self.wfile.write(body);self.wfile.flush()
         except (BrokenPipeError,ConnectionResetError,TimeoutError):
             self.server.event('transfer_interrupted',kind=kind,**({'sha256':digest} if sending else {}));return

@@ -443,7 +443,8 @@ def rtsp_check(state, seconds=90):
     stall=final.get('video_stall_seconds')
     require(type(stall) is int and stall<=2,'RTSP video stopped before the end of the check.')
     delivered_fps=frames/elapsed
-    require(final.get('passed') is True and expected_fps*.92<delivered_fps<=expected_fps*1.08,
+    # 8/9 of the set rate is normal on sc3235 units whose sensor clock runs at 24 instead of 27 MHz.
+    require(final.get('passed') is True and expected_fps*.86<delivered_fps<=expected_fps*1.08,
             'RTSP decode or delivered frame-rate check failed for the running profile.')
     level_problem=audio_level_problem(final);require(level_problem is None,level_problem)
     require(running_frame_rate(state,build)==expected_fps,'Frame-rate profile changed during RTSP playback.')

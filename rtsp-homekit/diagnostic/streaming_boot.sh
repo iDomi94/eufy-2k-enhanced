@@ -481,7 +481,8 @@ check)
     test "$(pidof home_security)" = "$main"
     test "$(pidof pushMuxer)" = "$push"
     "$inspector" inspect "$main" > "$runtime/encoder.json"
-    awk -v fps="$frame_rate" -F '"framesource_fps":\\[' 'NF==2 {split($2,a,"]"); split(a[1],b,","); ok=1; for(i=1;i<=3;i++) if(b[i]<fps-1 || b[i]>fps+1) ok=0} END {exit !ok}' "$runtime/load.json"
+    # Some sc3235 units run the sensor at 24 MHz instead of 27 MHz: 8/9 of the set rate (25 -> 22.2).
+    awk -v fps="$frame_rate" -F '"framesource_fps":\\[' 'NF==2 {split($2,a,"]"); split(a[1],b,","); ok=1; for(i=1;i<=3;i++) if(b[i]<fps*0.86 || b[i]>fps+1) ok=0} END {exit !ok}' "$runtime/load.json"
     grep -q '"audio_format":0' "$runtime/encoder.json"
     audio_inputs() {
         awk -F '[,:{}]' '{for(i=1;i<=NF;i++) {if($i=="\"pcm_inputs\"") n=$(i+1); if($i=="\"decode_errors\"" || $i=="\"encode_errors\"" || $i=="\"format_errors\"") {fields++; errors+=$(i+1)}}} END {if(fields!=3 || errors || n<=0) exit 1; print n}' /tmp/eufy-rtsp-pcm-status.json
