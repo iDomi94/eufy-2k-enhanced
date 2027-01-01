@@ -51,6 +51,7 @@ static void request(int fd,const char *peer,const char *port,const char *config,
     else if(!strcmp(path,"/onvif/media_service"))service="media_service";
     else if(!strcmp(path,"/onvif/media2_service"))service="media2_service";
     else if(!strcmp(path,"/onvif/events_service"))service="events_service";
+    else if(!strcmp(path,"/onvif/ptz_service"))service="ptz_service";
     if(!service||(query&&strcmp(service,"events_service"))){reject(fd);_exit(1);}
     int length=-1;
     while((line=strtok_r(NULL,"\r\n",&save))){

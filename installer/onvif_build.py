@@ -118,11 +118,13 @@ int html_escape(char *url, int max_len) {
     patch_subscription(source)
     from onvif_media import patch_audio
     patch_audio(source)
+    from onvif_ptz import patch_ptz
+    patch_ptz(source)
 
 def local_sources():
     names=['installer/onvif_build.py','installer/onvif_events.py','installer/onvif_media.py','installer/assets/onvif_audio_metadata.h','installer/assets/onvif_xml_escape.h','installer/assets/onvif_queue.h','installer/assets/onvif_service.sh','installer/assets/onvif_config.awk','installer/assets/onvif_guard.h','installer/assets/onvif_http.c',
            'installer/assets/onvif_trial.c','rtsp-homekit/diagnostic/motion_event_source.c']
-    names += ['installer/onvif_subscription.py','installer/assets/onvif_subscription.h']
+    names += ['installer/onvif_subscription.py','installer/assets/onvif_subscription.h','installer/onvif_ptz.py','installer/assets/onvif_ptz.h']
     return {name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in names}
 
 def build(output,cache,zig):

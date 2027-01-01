@@ -90,8 +90,11 @@ while [ -f "$state/enabled" ] && [ ! -L "$state/enabled" ]; do
         fi
         case "$resolution" in 2k-1[0-9]00|2k-2000) ;; *) eligible=no;; esac
     fi
+    # Offer pan and tilt only on boots where the optional motor module has started.
+    ptz=0
+    if [ -d /tmp/eufy-ptz ] && [ ! -L /tmp/eufy-ptz ] && [ -S /tmp/eufy-ptz/control ] && [ ! -L /tmp/eufy-ptz/control ]; then ptz=1; fi
     # Parser rejects ambiguous/auth-disabled settings and never evaluates text.
-    if ! awk -v codec="$codec" -v audio_profile="$audio_profile" -v frame_rate="$frame_rate" -v resolution="$resolution" -f "$state/config.awk" "$native" "$state/template.conf" > "$runtime/config.new"; then eligible=no; fi
+    if ! awk -v codec="$codec" -v audio_profile="$audio_profile" -v frame_rate="$frame_rate" -v resolution="$resolution" -v ptz="$ptz" -f "$state/config.awk" "$native" "$state/template.conf" > "$runtime/config.new"; then eligible=no; fi
     config_hash=$(md5sum "$runtime/config.new" | awk '{print $1}')
     credential_hash=$(awk '/^(user|password)=/' "$runtime/config.new" | md5sum | awk '{print $1}')
     if [ "$eligible" = yes ]; then

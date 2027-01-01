@@ -199,8 +199,9 @@ resource or Wi-Fi recovery checks on the installed image.
 - UsernameToken digest authentication with bounded timestamp freshness and a
   fixed-size replay cache. Discovery/capability/time queries are public as
   needed for client setup. RTSP retains its own native authentication.
-- A method allowlist excludes reboot, factory reset, users, encoder setters,
-  PTZ and other camera controls. No snapshot endpoint or talkback is advertised
+- Optional pan and tilt on the T8410P; see [ONVIF-PTZ.md](ONVIF-PTZ.md).
+- A method allowlist excludes reboot, factory reset, users, encoder setters
+  and other camera controls. No snapshot endpoint or talkback is advertised
   as implemented. Unsupported requests receive faults.
 - A private-interface HTTP listener with a 16 KiB request limit and at most two
   request workers. Discovery is bound to the selected interface; IPv6 is not

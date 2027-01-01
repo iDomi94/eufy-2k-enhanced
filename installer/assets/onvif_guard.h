@@ -1,5 +1,6 @@
-/* Local ONVIF integration: discovery/media reads and pull events only.
- * Included in the GPL-3.0 upstream CGI; no new camera-control methods.
+/* Local ONVIF integration: discovery/media reads, pull events and, while the optional
+ * motor module runs, pan and tilt. Included in the GPL-3.0 upstream CGI; no other
+ * camera-control methods.
  */
 #include <stdint.h>
 #include <sys/file.h>
@@ -30,6 +31,13 @@ static int eufy_method_allowed(const char *service,const char *method){
         return !strcmp(method,"GetEventProperties")||!strcmp(method,"GetServiceCapabilities")||
             !strcmp(method,"CreatePullPointSubscription")||!strcmp(method,"PullMessages")||
             !strcmp(method,"Renew")||!strcmp(method,"Unsubscribe")||!strcmp(method,"SetSynchronizationPoint");
+    /* Saving and removing positions stays with eufyctl. */
+    if(!strcmp(service,"ptz_service")&&service_ctx.ptz_node.enable==1)
+        return !strcmp(method,"GetServiceCapabilities")||!strcmp(method,"GetConfigurations")||
+            !strcmp(method,"GetConfiguration")||!strcmp(method,"GetConfigurationOptions")||
+            !strcmp(method,"GetNodes")||!strcmp(method,"GetNode")||!strcmp(method,"GetStatus")||
+            !strcmp(method,"GetPresets")||!strcmp(method,"GotoPreset")||!strcmp(method,"RelativeMove")||
+            !strcmp(method,"AbsoluteMove")||!strcmp(method,"ContinuousMove")||!strcmp(method,"Stop");
     return 0;
 }
 /* Called only AFTER password digest validation. Auth directory is private RAM.

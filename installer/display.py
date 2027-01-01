@@ -295,6 +295,7 @@ def render(command,result):
             lines.append('The service will retry automatically; startup is not yet verified.')
         if result.get('advertised_video_codec'):
             lines.append('Advertised video: '+result['advertised_video_codec'].upper())
+        if result.get('pan_tilt_advertised'):lines.append('Pan and tilt: offered to ONVIF clients')
         refresh='./eufyctl onvif '+result['camera']+' refresh'
         if result.get('package_current'):lines.append('Package: current')
         elif result.get('package_current') is False:

@@ -8,7 +8,8 @@ BEGIN {if(codec=="")codec="h264"; if(codec!="h264"&&codec!="h265")bad=1;
        if(resolution=="")resolution="1080p"
        if(resolution=="1080p"){width=1920;height=1080;bitrate=1000}
        else if(resolution~/^2k-(1[0-9]00|2000)$/){width=2304;height=1296;bitrate=substr(resolution,4)+0}
-       else bad=1}
+       else bad=1
+       if(ptz=="")ptz="0"; if(ptz!~/^[01]$/)bad=1}
 FNR==NR {
     sub(/\r$/, "")
     if ($0 ~ /^[ \t]*[;#]/ || $0 ~ /^[ \t]*$/) next
@@ -35,6 +36,7 @@ FNR==NR {
     if($0~/^width=/){print "width=" width;next}
     if($0~/^height=/){print "height=" height;next}
     if($0~/^bitrate=/){print "bitrate=" bitrate;next}
+    if($0=="ptz=0"){if(ptz=="1")print "ptz=1\nmin_step_x=-1\nmax_step_x=1\nmin_step_y=-1\nmax_step_y=1";else print;next}
     print
 }
 END {if(!checked)exit 1}

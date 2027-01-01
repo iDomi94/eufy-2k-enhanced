@@ -118,6 +118,15 @@ else echo 25; fi
     return int(value)
 
 
+def running_ptz(target,ssh):
+    """Whether the optional pan and tilt module answers requests on this boot."""
+    if target['model']!='T8410P':return False
+    value=ssh(target,'''if test -d /tmp/eufy-ptz && test ! -L /tmp/eufy-ptz && test -S /tmp/eufy-ptz/control && test ! -L /tmp/eufy-ptz/control; then
+ echo yes; else echo no; fi''').strip()
+    require(value in ('yes','no'),'Pan and tilt state is unknown; ONVIF metadata cannot be prepared.')
+    return value=='yes'
+
+
 def running_resolution(target,ssh):
     value=ssh(target,'''if test -e /tmp/eufy-streaming/rtsp-resolution || test -L /tmp/eufy-streaming/rtsp-resolution; then
  test -f /tmp/eufy-streaming/rtsp-resolution && test ! -L /tmp/eufy-streaming/rtsp-resolution && cat /tmp/eufy-streaming/rtsp-resolution
@@ -127,13 +136,16 @@ else echo 1080p; fi''').strip()
     return value
 
 
-def configuration(model,iface,user,password,codec='h264',audio_profile='lc16',frame_rate=25,resolution='1080p'):
+def configuration(model,iface,user,password,codec='h264',audio_profile='lc16',frame_rate=25,resolution='1080p',ptz=False):
     require(codec in ('h264','h265'),'Unsupported ONVIF video codec.')
     require(audio_profile in ('lc16','lc48'),'Unsupported ONVIF audio profile.')
     require(type(frame_rate) is int and frame_rate in (20,25),'Unsupported ONVIF frame rate.')
     from resolution import size
     width,height,bitrate=size(resolution)
     require(model in ('T8400P','T8410P'),'Unsupported ONVIF camera model.')
+    require(type(ptz) is bool and (not ptz or model=='T8410P'),'Only the Pan & Tilt model (T8410P) has a motor.')
+    from onvif_ptz import SETTINGS
+    motor='\n'.join(SETTINGS) if ptz else 'ptz=0'
     require(re.fullmatch(r'[a-zA-Z0-9_.-]{1,15}',iface),'Invalid ONVIF interface.')
     require(re.fullmatch(r'[A-Za-z0-9_]{1,16}',user) and re.fullmatch(r'[A-Za-z0-9]{8,16}',password),
             'RTSP credentials need toolkit-compatible characters. Rotate them with eufyctl rtsp before this trial.')
@@ -159,7 +171,7 @@ bitrate={bitrate}
 framerate={frame_rate}
 audio_encoder=AAC
 audio_decoder=NONE
-ptz=0
+{motor}
 events=1
 topic=tns1:VideoSource/MotionAlarm
 source_name=Source
@@ -193,7 +205,7 @@ else echo stopped; fi
 printf 'hook='; cat /system/streaming-v1/onvif-version 2>/dev/null || echo absent
 printf 'package_id='; cat /data/eufy-onvif/package-id 2>/dev/null || echo absent
 if test -f /tmp/eufy-onvif-service/config && test ! -L /tmp/eufy-onvif-service/config; then
- awk '/^(type|eufy_audio_profile|adv_enable_media2|framerate)=/ {print "advertised_" $0}' /tmp/eufy-onvif-service/config
+ awk '/^(type|eufy_audio_profile|adv_enable_media2|framerate|ptz)=/ {print "advertised_" $0}' /tmp/eufy-onvif-service/config
 fi
 printf 'running_codec='
 if test -e /system/streaming-v1/video-codec-version; then cat /tmp/eufy-streaming/video-codec 2>/dev/null || echo unknown; else echo h264; fi
@@ -240,6 +252,7 @@ else echo 25; fi
                 'audio_metadata_matches':audio==running_audio if state=='running' and audio and running_audio else None,
                 'advertised_frame_rate':rates[0],'running_frame_rate':rates[1],
                 'frame_rate_metadata_matches':rates[0]==rates[1] if state=='running' and all(rates) else None,
+                'pan_tilt_advertised':metadata.get('advertised_ptz')=='1',
                 'media2_advertised':metadata.get('advertised_adv_enable_media2')=='1',
                 'package_id':installed,'package_current':current,
                 'credentials':'same as authenticated RTSP','camera_changes':False,'recorder_compatibility_verified':False}
@@ -259,7 +272,7 @@ else echo 25; fi
     require(credentials['enabled'] and credentials['authentication'],'Enable authenticated RTSP before the ONVIF trial.')
     iface=interface(ssh(target,'ip -4 addr show'),host)
     config=configuration(target['model'],iface,credentials['username'],credentials['password'],running_codec(target,ssh),running_audio_profile(target,ssh),running_frame_rate(target,ssh),
-                         running_resolution(target,ssh))
+                         running_resolution(target,ssh),running_ptz(target,ssh))
     package,record=verified_package(package if package else prepare())
     buf=io.BytesIO()
     with tarfile.open(fileobj=buf,mode='w') as archive:
