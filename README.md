@@ -1,4 +1,24 @@
-# Eufy 2K Enhanced
+# Eufy 2K Enhanced, with pan and tilt over ONVIF
+
+> **This is a fork** of [jameshmcvay/eufy-2k-enhanced](https://github.com/jameshmcvay/eufy-2k-enhanced)
+> (v1.6.6). It makes the Indoor Cam 2K **Pan & Tilt (T8410P)** movable from Home
+> Assistant and other ONVIF clients, without Eufy's cloud. It adds:
+>
+> - **Pan and tilt over ONVIF.** Home Assistant's `onvif.ptz` action moves the lens,
+>   with the same login as RTSP. Setup and examples: [docs/ONVIF-PTZ.md](docs/ONVIF-PTZ.md).
+> - **The motor module and Apple Home buttons** by
+>   [rossiniscarface](https://github.com/rossiniscarface/eufy-2k-enhanced/tree/pan-tilt),
+>   merged unchanged. See [docs/PAN-TILT.md](docs/PAN-TILT.md).
+> - **Start-up on cameras that deliver 22 instead of 25 fps.** The frame-rate checks
+>   accept 86 % of the set rate
+>   ([upstream issue 20](https://github.com/jameshmcvay/eufy-2k-enhanced/issues/20)).
+>   This also hides a real slowdown of up to 14 %.
+> - **More time for the firmware download** during installation: 120 s instead of 8 s,
+>   for slow Wi-Fi.
+>
+> Tested on one T8410P with firmware 2.3.2.6. Flashing can make a camera unusable; use it
+> at your own risk. For everything else, and for the fixed camera, prefer the original
+> project. The rest of this page is its README.
 
 Custom firmware for the Eufy Indoor Cam 2K, and a Mac command-line tool that
 installs and runs it. Everything happens on the camera: there is no bridge
